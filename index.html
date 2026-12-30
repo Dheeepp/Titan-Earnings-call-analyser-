@@ -1,94 +1,284 @@
-# app.py
-import streamlit as st
-import pandas as pd
-import plotly.express as px
 
-st.set_page_config(page_title="Titan Earnings Call Analyzer", layout="wide", page_icon="📈")
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Titan | Earnings Call Confidence Analyzer</title>
 
-st.title("Titan Company – Earnings Call Confidence Analyzer")
-st.caption("Q3 FY26 → Q2 FY27 | Rubric: 30% Prepared Remarks + 70% Q&A")
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 
-# ---------- 1. Score Trajectory Chart ----------
-st.header("1. Confidence Score Trajectory")
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: #121c2e;
+  --border: #26364c;
+  --text: #edf2f7;
+  --muted: #91a2b8;
+  --accent: #61b5ff;
+  --green: #55c99a;
+}
 
-df = pd.DataFrame({
-    "Quarter": ["Q3 FY26", "Q4 FY26", "Q1 FY27", "Q2 FY27"],
-    "Prepared": [6.5, 7.5, 7.0, 6.5],
-    "Q&A": [6.0, 7.0, 6.5, 6.0],
-    "Overall": [6.2, 7.2, 6.7, 6.2]
-})
+* { box-sizing: border-box; }
 
-fig = px.line(df, x="Quarter", y=["Prepared", "Q&A", "Overall"],
-              markers=True, title="Management Confidence Over Time")
-fig.update_layout(yaxis_range=[5, 8], height=400)
-st.plotly_chart(fig, use_container_width=True)
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
 
-# ---------- 2. Key Quotes Section ----------
-st.header("2. Highest-Impact Quotes (by Quarter)")
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 35px 22px;
+}
 
-with st.expander("Q3 FY26 – Key Quotes", expanded=False):
-    st.markdown("""
-    - **Arun Narayan**: “I wouldn't want to leave you all with anything that is indicative of how it may play out...” (near-term caution)
-    - **Ashok Sonthalia**: Labour code impact quantified as exceptional item (₹152 cr consolidated)
-    - **Ajoy Chawla**: Strong team-execution narrative on festive quarter
-    """)
+header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 25px;
+  margin-bottom: 35px;
+}
 
-with st.expander("Q4 FY26 – Key Quotes", expanded=False):
-    st.markdown("""
-    - **Ajoy Chawla**: “We have ended the year with a superlative Quarter 4 top-line growth, perhaps our best-ever...”
-    - **Arun Narayan**: Buyer growth returned to 8%; exchange campaign credited
-    - **Ashok Sonthalia**: Full-year international profitable at operating level
-    """)
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
 
-with st.expander("Q1 FY27 – Key Quotes", expanded=False):
-    st.markdown("""
-    - Clear quantification of customs duty gains + MTM impact
-    - Firm defence of ~11% margin band
-    - Ownership of lower-caratage strategy as structural, not temporary
-    """)
+h1 {
+  font-size: clamp(27px, 4vw, 42px);
+  margin: 10px 0;
+}
 
-with st.expander("Q2 FY27 – Key Quotes", expanded=False):
-    st.markdown("""
-    - Explicit statement that competitive intensity has increased
-    - Buyer growth described as flat outside festive window
-    - Continued refusal to reverse accessibility initiatives for short-term margin
-    """)
+.subtitle, .muted { color: var(--muted); }
 
-# ---------- 3. Dodged / Half-Answered Questions ----------
-st.header("3. Dodged or Half-Answered Questions")
+.section { margin: 35px 0; }
 
-st.markdown("""
-**Most frequent patterns across the four calls:**
-- Precise near-term growth / buyer-growth outlook when gold trajectory is uncertain
-- Full-year quantum of customs-duty benefit
-- Detailed competitive intensity by price band or geography
-- Exact international loss run-rate beyond the immediate quarter
-""")
+.section-title {
+  font-size: 21px;
+  margin-bottom: 18px;
+}
 
-# ---------- 4. What Changed + Methodology ----------
-st.header("4. What Changed + Scoring Methodology")
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 23px;
+}
 
-col1, col2 = st.columns(2)
+#chart {
+  width: 100%;
+  min-height: 380px;
+}
 
-with col1:
-    st.subheader("Trajectory Summary")
-    st.write("""
-    Confidence peaked in Q4 FY26 on strong execution language and buyer recovery, 
-    then moderated in H1 FY27 as management became more explicit about external pressures 
-    while continuing to own the long-term accessibility playbook.
-    """)
+details {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  margin: 12px 0;
+  overflow: hidden;
+}
 
-with col2:
-    st.subheader("How Scores Were Calculated")
-    st.write("""
-    - Start at 5  
-    - +1 for specific numbers, raised/repeated targets, direct answers  
-    - –1 for vague language, softened targets, external blaming, new warnings  
-    - Overall = 30% Prepared + 70% Q&A  
-    - Only transcript language used; exact quotes retained
-    """)
+summary {
+  cursor: pointer;
+  padding: 17px 20px;
+  font-weight: bold;
+}
 
-st.divider()
-st.caption("Source: Official BSE transcripts | Rubric locked for interview defensibility")
+details[open] summary {
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+}
 
+.details-content { padding: 18px 22px; }
 
+li { margin: 10px 0; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.quote {
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+  margin: 15px 0;
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  margin-top: 45px;
+  padding-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media(max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  .container { padding: 24px 15px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="eyebrow">EQUITY RESEARCH · MANAGEMENT ANALYSIS</div>
+  <h1>Titan Company</h1>
+  <div class="subtitle">Earnings Call Confidence Analyzer</div>
+  <p class="muted">Q3 FY26 → Q2 FY27 | Rubric: 30% Prepared Remarks + 70% Q&A</p>
+</header>
+
+<section class="section">
+  <h2 class="section-title">01 / Confidence Score Trajectory</h2>
+  <div class="panel">
+    <div id="chart"></div>
+    <p class="muted">Quarterly comparison of management confidence scores.</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">02 / Highest-Impact Quotes</h2>
+
+  <details>
+    <summary>Q3 FY26 – Key Quotes</summary>
+    <div class="details-content">
+      <div class="quote"><strong>Arun Narayan:</strong> "I wouldn't want to leave you all with anything that is indicative of how it may play out..." – Near-term caution.</div>
+      <div class="quote"><strong>Ashok Sonthalia:</strong> Labour code impact quantified as exceptional item (₹152 cr consolidated).</div>
+      <div class="quote"><strong>Ajoy Chawla:</strong> Strong team-execution narrative on festive quarter.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Q4 FY26 – Key Quotes</summary>
+    <div class="details-content">
+      <div class="quote"><strong>Ajoy Chawla:</strong> "We have ended the year with a superlative Quarter 4 top-line growth, perhaps our best-ever..."</div>
+      <div class="quote"><strong>Arun Narayan:</strong> Buyer growth returned to 8%; exchange campaign credited.</div>
+      <div class="quote"><strong>Ashok Sonthalia:</strong> Full-year international profitable at operating level.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Q1 FY27 – Key Quotes</summary>
+    <div class="details-content">
+      <ul>
+        <li>Clear quantification of customs duty gains + MTM impact.</li>
+        <li>Firm defence of approximately 11% margin band.</li>
+        <li>Ownership of lower-caratage strategy as structural, not temporary.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Q2 FY27 – Key Quotes</summary>
+    <div class="details-content">
+      <ul>
+        <li>Explicit statement that competitive intensity has increased.</li>
+        <li>Buyer growth described as flat outside festive window.</li>
+        <li>Continued refusal to reverse accessibility initiatives for short-term margin.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section class="section">
+  <h2 class="section-title">03 / Dodged or Half-Answered Questions</h2>
+  <div class="panel">
+    <p class="muted">Most frequent patterns across the four calls:</p>
+    <ul>
+      <li>Precise near-term growth / buyer-growth outlook when gold trajectory is uncertain.</li>
+      <li>Full-year quantum of customs-duty benefit.</li>
+      <li>Detailed competitive intensity by price band or geography.</li>
+      <li>Exact international loss run-rate beyond the immediate quarter.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">04 / What Changed + Methodology</h2>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Trajectory Summary</h3>
+      <p>Confidence peaked in Q4 FY26 on strong execution language and buyer recovery, then moderated in H1 FY27 as management became more explicit about external pressures while continuing to own the long-term accessibility playbook.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Scoring Methodology</h3>
+      <ul>
+        <li>Start at 5.</li>
+        <li>+1 for specific numbers, raised/repeated targets, direct answers.</li>
+        <li>−1 for vague language, softened targets, external blaming, new warnings.</li>
+        <li>Overall = 30% Prepared + 70% Q&A.</li>
+        <li>Only transcript language used; exact quotes retained.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  Source: Official BSE transcripts | Rubric locked for interview defensibility.
+  <br>Independent research project. Not investment advice.
+</div>
+
+</div>
+
+<script>
+const quarters = ["Q3 FY26", "Q4 FY26", "Q1 FY27", "Q2 FY27"];
+
+const traces = [
+  {
+    x: quarters,
+    y: [6.5, 7.5, 7.0, 6.5],
+    name: "Prepared Remarks",
+    mode: "lines+markers",
+    line: {width: 3},
+    marker: {size: 9}
+  },
+  {
+    x: quarters,
+    y: [6.0, 7.0, 6.5, 6.0],
+    name: "Q&A",
+    mode: "lines+markers",
+    line: {width: 3},
+    marker: {size: 9}
+  },
+  {
+    x: quarters,
+    y: [6.2, 7.2, 6.7, 6.2],
+    name: "Overall",
+    mode: "lines+markers",
+    line: {width: 4, dash: "dot"},
+    marker: {size: 10}
+  }
+];
+
+const layout = {
+  title: "Management Confidence Over Time",
+  paper_bgcolor: "#121c2e",
+  plot_bgcolor: "#121c2e",
+  font: {color: "#edf2f7"},
+  yaxis: {
+    title: "Confidence Score",
+    range: [5, 8],
+    gridcolor: "#26364c"
+  },
+  xaxis: {gridcolor: "#26364c"},
+  legend: {orientation: "h", y: -0.2},
+  margin: {t: 55, r: 25, b: 65, l: 55},
+  hovermode: "x unified"
+};
+
+Plotly.newPlot("chart", traces, layout, {
+  responsive: true,
+  displaylogo: false
+});
+</script>
+
+</body>
+</html>
