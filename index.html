@@ -1,0 +1,94 @@
+# app.py
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+st.set_page_config(page_title="Titan Earnings Call Analyzer", layout="wide", page_icon="📈")
+
+st.title("Titan Company – Earnings Call Confidence Analyzer")
+st.caption("Q3 FY26 → Q2 FY27 | Rubric: 30% Prepared Remarks + 70% Q&A")
+
+# ---------- 1. Score Trajectory Chart ----------
+st.header("1. Confidence Score Trajectory")
+
+df = pd.DataFrame({
+    "Quarter": ["Q3 FY26", "Q4 FY26", "Q1 FY27", "Q2 FY27"],
+    "Prepared": [6.5, 7.5, 7.0, 6.5],
+    "Q&A": [6.0, 7.0, 6.5, 6.0],
+    "Overall": [6.2, 7.2, 6.7, 6.2]
+})
+
+fig = px.line(df, x="Quarter", y=["Prepared", "Q&A", "Overall"],
+              markers=True, title="Management Confidence Over Time")
+fig.update_layout(yaxis_range=[5, 8], height=400)
+st.plotly_chart(fig, use_container_width=True)
+
+# ---------- 2. Key Quotes Section ----------
+st.header("2. Highest-Impact Quotes (by Quarter)")
+
+with st.expander("Q3 FY26 – Key Quotes", expanded=False):
+    st.markdown("""
+    - **Arun Narayan**: “I wouldn't want to leave you all with anything that is indicative of how it may play out...” (near-term caution)
+    - **Ashok Sonthalia**: Labour code impact quantified as exceptional item (₹152 cr consolidated)
+    - **Ajoy Chawla**: Strong team-execution narrative on festive quarter
+    """)
+
+with st.expander("Q4 FY26 – Key Quotes", expanded=False):
+    st.markdown("""
+    - **Ajoy Chawla**: “We have ended the year with a superlative Quarter 4 top-line growth, perhaps our best-ever...”
+    - **Arun Narayan**: Buyer growth returned to 8%; exchange campaign credited
+    - **Ashok Sonthalia**: Full-year international profitable at operating level
+    """)
+
+with st.expander("Q1 FY27 – Key Quotes", expanded=False):
+    st.markdown("""
+    - Clear quantification of customs duty gains + MTM impact
+    - Firm defence of ~11% margin band
+    - Ownership of lower-caratage strategy as structural, not temporary
+    """)
+
+with st.expander("Q2 FY27 – Key Quotes", expanded=False):
+    st.markdown("""
+    - Explicit statement that competitive intensity has increased
+    - Buyer growth described as flat outside festive window
+    - Continued refusal to reverse accessibility initiatives for short-term margin
+    """)
+
+# ---------- 3. Dodged / Half-Answered Questions ----------
+st.header("3. Dodged or Half-Answered Questions")
+
+st.markdown("""
+**Most frequent patterns across the four calls:**
+- Precise near-term growth / buyer-growth outlook when gold trajectory is uncertain
+- Full-year quantum of customs-duty benefit
+- Detailed competitive intensity by price band or geography
+- Exact international loss run-rate beyond the immediate quarter
+""")
+
+# ---------- 4. What Changed + Methodology ----------
+st.header("4. What Changed + Scoring Methodology")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.subheader("Trajectory Summary")
+    st.write("""
+    Confidence peaked in Q4 FY26 on strong execution language and buyer recovery, 
+    then moderated in H1 FY27 as management became more explicit about external pressures 
+    while continuing to own the long-term accessibility playbook.
+    """)
+
+with col2:
+    st.subheader("How Scores Were Calculated")
+    st.write("""
+    - Start at 5  
+    - +1 for specific numbers, raised/repeated targets, direct answers  
+    - –1 for vague language, softened targets, external blaming, new warnings  
+    - Overall = 30% Prepared + 70% Q&A  
+    - Only transcript language used; exact quotes retained
+    """)
+
+st.divider()
+st.caption("Source: Official BSE transcripts | Rubric locked for interview defensibility")
+
+
